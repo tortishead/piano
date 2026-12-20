@@ -11,7 +11,12 @@ WooCommerce Store API, mapped onto the same record shape.
 import re, json, html, sys
 from urllib.request import urlopen, Request
 
-UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"}
+UA = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    "Accept": "application/json, */*;q=0.8",
+    "Accept-Language": "de-DE,de;q=0.9,en;q=0.8",
+}
 API = "https://bechstein.com/wp-json/wp/v2/"
 FISCHER_API = "https://www.piano-fischer.de/wp-json/wc/store/v1/"
 
@@ -190,9 +195,22 @@ def main():
     print("fetched", len(posts), file=sys.stderr)
     out = [r for r in (parse(p, centres) for p in posts) if r]
 
-    fischer = get_all("products?category=klavier", FISCHER_API)
-    print("fetched", len(fischer), "from piano-fischer.de", file=sys.stderr)
-    out += [r for r in map(parse_fischer, fischer) if r]
+    # piano-fischer.de is a secondary source: when it refuses us (it started answering
+    # 403 to GitHub's runners in Dec 2026), keep its last known listings instead of
+    # failing the whole refresh and freezing the Bechstein data with it.
+    try:
+        fischer = get_all("products?category=klavier", FISCHER_API)
+        print("fetched", len(fischer), "from piano-fischer.de", file=sys.stderr)
+        out += [r for r in map(parse_fischer, fischer) if r]
+    except RuntimeError as e:
+        try:
+            previous = json.load(open("instruments.json"))
+        except (OSError, ValueError):
+            previous = []
+        kept = [r for r in previous if r.get("dealer") == "Piano-Fischer"]
+        print("::warning::piano-fischer.de unavailable, keeping %d previous listings (%s)"
+              % (len(kept), e), file=sys.stderr)
+        out += kept
     out.sort(key=lambda r: r["url"])
     if not out:
         sys.exit("no listings parsed; the API shape probably changed")
