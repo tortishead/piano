@@ -1,8 +1,9 @@
 # Gebrauchte Klaviere & Flügel · C. Bechstein Centren
 
 Every used piano and grand offered by the German C. Bechstein Centren and Partner-Centren,
-read from bechstein.com's listing API and put on one filterable page, plus the used
-uprights of PIANO-FISCHER (Stuttgart, München) from piano-fischer.de's WooCommerce Store API.
+read from bechstein.com's listing API and put on one filterable page. Partner-Centren such as
+Piano-Fischer (Stuttgart, München) are a separate post type on bechstein.com (`c_bechstein_partner`)
+and are read alongside the Bechstein-owned centres (`cbc_center`).
 
 **Live:** https://tortishead.github.io/piano/
 
@@ -17,7 +18,7 @@ uprights of PIANO-FISCHER (Stuttgart, München) from piano-fischer.de's WooComme
 ## Build
 
 ```sh
-python3 scrape.py            # read every German centre + Piano-Fischer -> instruments.json
+python3 scrape.py            # read every German centre and partner centre -> instruments.json
 python3 build_page.py --pages # -> docs/index.html   (photos hotlinked from bechstein.com)
 python3 build_page.py         # -> bechstein_gebrauchte.html (photos inlined, needs thumbs.json)
 python3 fetch_thumbs.py       # top up thumbs.json for the inlined build (macOS: sips + cwebp)
@@ -31,4 +32,4 @@ which is what makes the "since your last visit" marks meaningful.
 Private, non-commercial index with no connection to C. Bechstein Pianoforte AG. It stores
 facts only — brand, model, year, dimensions, price, location — and links every card to the
 seller's own page, where the description and contact details live. Photos are not copied:
-they load directly from bechstein.com / piano-fischer.de.
+they load directly from bechstein.com.
