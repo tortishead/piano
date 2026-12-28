@@ -5,7 +5,7 @@ read from bechstein.com's listing API and put on one filterable page. Partner-Ce
 Piano-Fischer (Stuttgart, München) are a separate post type on bechstein.com (`c_bechstein_partner`)
 and are read alongside the Bechstein-owned centres (`cbc_center`).
 
-**Live:** https://tortishead.github.io/piano/
+**Retired:** the piano has been found, so the page is offline and the listings no longer refresh.
 
 ## What it does
 
@@ -23,9 +23,6 @@ python3 build_page.py --pages # -> docs/index.html   (photos hotlinked from bech
 python3 build_page.py         # -> bechstein_gebrauchte.html (photos inlined, needs thumbs.json)
 python3 fetch_thumbs.py       # top up thumbs.json for the inlined build (macOS: sips + cwebp)
 ```
-
-`.github/workflows/refresh.yml` re-runs the scrape every six hours and commits when the listings move,
-which is what makes the "since your last visit" marks meaningful.
 
 ## Scope and attribution
 
